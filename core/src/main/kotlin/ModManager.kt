@@ -144,9 +144,17 @@ class ModManager(
 
     context(json: Json)
     fun uninstallSong(songId: String, modPath: Path): Boolean {
-        paths.dataFile.dataFile().mods
+        val dataFile = paths.dataFile.dataFile()
+        dataFile.mods
             .find { it.path == modPath }
             ?.installedSongs?.remove("pv_$songId")
+        dataFile.writeToFile(paths.dataFile)
+
+        if (modPath.resolve("rom").resolve("script").toFile().listFiles()?.isEmpty() ?: true) {
+            println("Uninstalled song was last in mod. Uninstalling mod!")
+            uninstallMod(modPath)
+        }
+
         return dmlInterface.uninstallSong(songId, modPath)
     }
 

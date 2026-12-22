@@ -37,7 +37,7 @@ suspend fun main(args: Array<String>) {
         }
     }.use { client ->
         val toml = Toml(inputConfig = TomlInputConfig(ignoreUnknownNames = true))
-        val manager = ModManager(client, toml, ProjectPaths)
+        val manager = ModManager(ProjectPaths)
         val app = App(manager, json, toml, client, ProjectPaths)
 
         DivaCMD(app).subcommands(

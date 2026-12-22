@@ -20,7 +20,7 @@ class ModManager(
     val dmlInterface: DML,
     val paths: IProjectPath
 ) {
-    constructor(httpClient: HttpClient, tomlReader: Toml, projectPaths: IProjectPath) : this(
+    constructor(projectPaths: IProjectPath) : this(
         DMA(projectPaths.downloads),
         DML(projectPaths.modDir),
         projectPaths

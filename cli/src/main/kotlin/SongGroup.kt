@@ -26,9 +26,9 @@ val songGroup = SongGroup().subcommands(
         }
     },
     object : SuspendingAppCommand(name = "install", help = "Install a song from a song pack") {
-        val songId by argument()
-        val modId by argument()
-        val fileNum by option("-f", "--file-number").int().default(0)
+        private val songId by argument()
+        private val modId by argument()
+        private val fileNum by option("-f", "--file-number").int().default(0)
 
         @OptIn(ExperimentalSerializationApi::class)
         override suspend fun run() {
@@ -42,8 +42,8 @@ val songGroup = SongGroup().subcommands(
         }
     },
     object : SuspendingAppCommand(name = "uninstall", help = "Uninstall a song from a song pack") {
-        val songId by argument()
-        val deleteMod by option(
+        private val songId by argument()
+        private val deleteMod by option(
             "-d", "--delete-mod",
             help = "Delete mod if uninstalled song is the last song in the pack. Defaults to true"
         ).boolean().default(true)
@@ -60,7 +60,7 @@ val songGroup = SongGroup().subcommands(
         }
     },
     object : SuspendingAppCommand(name = "enable", help = "Enable a song from a song pack") {
-        val songId by argument()
+        private val songId by argument()
         override suspend fun run() {
             context(app.json) {
                 val modPath =
@@ -73,7 +73,7 @@ val songGroup = SongGroup().subcommands(
         }
     },
     object : SuspendingAppCommand(name = "disable", help = "Disable a song from a song pack") {
-        val songId by argument()
+        private val songId by argument()
         override suspend fun run() {
             context(app.json) {
                 val modPath =

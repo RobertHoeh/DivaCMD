@@ -7,6 +7,7 @@ import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.types.boolean
 import com.github.ajalt.clikt.parameters.types.int
 import com.robert.dmlInterface.dataFile
 import io.ktor.client.HttpClient
@@ -48,14 +49,18 @@ val songGroup = SongGroup().subcommands(
     },
     object : SuspendingAppCommand(name = "uninstall", help = "Uninstall a song from a song pack") {
         val songId by argument()
+        val deleteMod by option(
+            "-d", "--delete-mod",
+            help = "Delete mod if uninstalled song is the last song in the pack. Defaults to true"
+        ).boolean().default(true)
 
         override suspend fun run() {
             context(app.json) {
                 val modPath =
                     app.paths.dataFile.dataFile().mods
                         .firstOrNull { it.installedSongs.containsKey("pv_$songId") }?.path
-                        ?: error("Mod not present in data file! Please report this bug if you encountered it")
-                val result = app.manager.uninstallSong(songId, modPath)
+                        ?: error("Mod not present in data file! You can only uninstall songs you have installed")
+                val result = app.manager.uninstallSong(songId, modPath, deleteMod)
                 echo("Song uninstalled ${if (result) "successfully" else "unsuccessfully"}!")
             }
         }

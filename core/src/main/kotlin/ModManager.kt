@@ -143,13 +143,13 @@ class ModManager(
     }
 
     context(json: Json)
-    fun uninstallSong(songId: String, modPath: Path): Boolean {
+    fun uninstallSong(songId: String, modPath: Path, uninstallMod: Boolean = true): Boolean {
         val dataFile = paths.dataFile.dataFile()
         val mod = dataFile.mods
             .find { it.path == modPath }
         mod?.installedSongs?.remove("pv_$songId")
 
-        if (mod?.installedSongs?.isEmpty() ?: false)
+        if ((mod?.installedSongs?.isEmpty() ?: false) && uninstallMod)
             dataFile.mods.remove(mod)
         dataFile.writeToFile(paths.dataFile)
 
@@ -160,7 +160,7 @@ class ModManager(
 
         val deleted = dmlInterface.uninstallSong(songId, modPath)
 
-        if (modPath.resolve("rom").resolve("script").toFile().listFiles()?.isEmpty() ?: true) {
+        if ((modPath.resolve("rom").resolve("script").toFile().listFiles()?.isEmpty() ?: true) && uninstallMod) {
             println("Uninstalled song was last in mod. Uninstalling mod!")
             uninstallMod(modPath)
         }
@@ -185,8 +185,10 @@ class ModManager(
         val dataFile = paths.dataFile.dataFile()
         val song = dataFile.getAllSongs()
             .firstNotNullOfOrNull { (key, value) -> if (key == "pv_$songID") value else null }
-            ?: error("Song id $songID not found in the datafile. You probably tried to enable a song you don't have " +
-                    "downloaded.")
+            ?: error(
+                "Song id $songID not found in the datafile. You probably tried to enable a song you don't have " +
+                        "downloaded."
+            )
 
         val parsedSong = FileParser.parseString(song)
         parsedPvDb["pv_$songID"] = parsedSong["pv_$songID"]

@@ -145,17 +145,27 @@ class ModManager(
     context(json: Json)
     fun uninstallSong(songId: String, modPath: Path): Boolean {
         val dataFile = paths.dataFile.dataFile()
-        dataFile.mods
+        val mod = dataFile.mods
             .find { it.path == modPath }
-            ?.installedSongs?.remove("pv_$songId")
+        mod?.installedSongs?.remove("pv_$songId")
+
+        if (mod?.installedSongs?.isEmpty() ?: false)
+            dataFile.mods.remove(mod)
         dataFile.writeToFile(paths.dataFile)
+
+        val pvDbFile = modPath.resolve("rom").resolve("mod_pv_db.txt").toFile()
+        val parsedPvDb = FileParser.parseFile(pvDbFile)
+        parsedPvDb.children.remove("pv_$songId")
+        pvDbFile.writeText(parsedPvDb.toString())
+
+        val deleted = dmlInterface.uninstallSong(songId, modPath)
 
         if (modPath.resolve("rom").resolve("script").toFile().listFiles()?.isEmpty() ?: true) {
             println("Uninstalled song was last in mod. Uninstalling mod!")
             uninstallMod(modPath)
         }
 
-        return dmlInterface.uninstallSong(songId, modPath)
+        return deleted
     }
 
     // We really don't need to track enabling/ disabling mods from the data file, so this will do just fine.

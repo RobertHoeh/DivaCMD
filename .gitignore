@@ -48,3 +48,4 @@ bin/
 /src/main/resources/download
 *.txt
 /downloads/
+data.json

@@ -5,7 +5,7 @@ import java.io.File
 
 object FileParser {
     fun parseFile(file: File): Node.Branch {
-        return parseString(file.toString())
+        return parseString(file.readText())
     }
 
     fun parsePath(path: String): Node.Branch = parseFile(File(path))

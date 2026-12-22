@@ -41,7 +41,7 @@ suspend fun main(args: Array<String>) {
         val app = App(manager, json, toml, client, ProjectPaths)
 
         DivaCMD(app).subcommands(
-            SongGroup().subcommands(songGroup),
+            songGroup,
             ModGroup().subcommands(),
         ).main(args)
     }

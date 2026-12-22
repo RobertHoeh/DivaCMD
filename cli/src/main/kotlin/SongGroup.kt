@@ -39,7 +39,9 @@ val songGroup = SongGroup().subcommands(
         override suspend fun run() {
             context(app.httpClient, app.json) {
                 val mod = app.manager.getMod(modId)
-                val result = app.manager.installSong(songId, modId, mod.name, fileNum)
+                val fileName = mod.fileNames.getOrNull(fileNum)
+                    ?: error("Mod $modId has no file number $fileNum")
+                val result = app.manager.installSong(songId, modId, fileName, fileNum)
                 echo("Mod installed to $result")
             }
         }

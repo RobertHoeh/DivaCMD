@@ -37,7 +37,7 @@ val songGroup = SongGroup().subcommands(
                 val fileName = mod.fileNames.getOrNull(fileNum)
                     ?: error("Mod $modId has no file number $fileNum")
                 val result = app.manager.installSong(songId, modId, fileName, fileNum)
-                echo("Mod installed to $result")
+                echo("Song installed to $result")
             }
         }
     },

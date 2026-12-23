@@ -7,6 +7,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.boolean
 import com.github.ajalt.clikt.parameters.types.int
 import com.robert.dmlInterface.dataFile
+import com.robert.dmlInterface.disp
 import kotlinx.serialization.ExperimentalSerializationApi
 
 class SongGroup : SuspendingAppCommand(name = "song", help = "Manage individual songs")
@@ -82,6 +83,13 @@ val songGroup = SongGroup().subcommands(
                         ?: error("Mod not present in data file! Please report this bug if you encountered it")
                 app.manager.disableSong(songId, modPath)
                 echo("Song disabled!")
+            }
+        }
+    },
+    object : SuspendingAppCommand(name = "all", help = "Lists all installed songs") {
+        override suspend fun run() {
+            context(app.toml) {
+                echo(app.manager.getInstalledSongs().disp())
             }
         }
     }

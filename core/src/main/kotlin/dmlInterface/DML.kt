@@ -171,8 +171,19 @@ data class SongInfoDisp(
     val songNameEn: String,
     val enabled: Boolean,
     val modName: String
-) {
-    override fun toString(): String {
-        return "$id | $songName | $songNameEn | $enabled | $modName"
+)
+
+fun List<SongInfoDisp>.disp(): String {
+    val idLen = this.maxOf { it.id.length }
+    val songNameLen = this.maxOf { it.songName.length }
+    val songNameEnLen = this.maxOf { it.songNameEn.length }
+    val modNameLen = this.maxOf { it.modName.length }
+
+    return this.joinToString("\n"){
+        "${it.id.padEnd(idLen)} | " +
+                "${it.songName.padEnd(songNameLen)} | " +
+                "${it.songNameEn.padEnd(songNameEnLen)} | " +
+                "${it.enabled} | " +
+                it.modName.padEnd(modNameLen)
     }
 }

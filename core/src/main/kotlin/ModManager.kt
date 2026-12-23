@@ -42,20 +42,20 @@ class ModManager(
         dmaInterface.getMod(modId)
 
     context(json: Json, httpClient: HttpClient)
-    suspend fun installMod(modId: String, modName: String, fileNum: Int = 0): Path {
-        val modZip = dmaInterface.download(modId, modName, fileNum)
-        val modPath = modZip.unzip(paths.downloads.resolve(modName))
+    suspend fun installMod(modId: String, fileName: String, fileNum: Int = 0): Path {
+        val modZip = dmaInterface.download(modId, fileName, fileNum)
+        val modPath = modZip.unzip(paths.downloads.resolve(fileName))
         val installPath = dmlInterface.installMod(modPath)
         paths.dataFile.dataFile().addMod(
             Mod(
                 modId,
-                modName,
+                fileName,
                 installPath,
                 FileParser.parseFile(
                     installPath.resolve("rom").resolve("mod_pv_db.txt").toFile()
                 ).children.mapValues { (_, value) -> value.toString() }.toMutableMap()
             )
-        )
+        ).writeToFile(paths.dataFile)
 
         return installPath
     }

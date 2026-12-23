@@ -179,11 +179,12 @@ fun List<SongInfoDisp>.disp(): String {
     val songNameEnLen = this.maxOf { it.songNameEn.length }
     val modNameLen = this.maxOf { it.modName.length }
 
-    return this.joinToString("\n"){
+    return this.sortedBy { it.id.toInt() }
+        .joinToString("\n"){
         "${it.id.padEnd(idLen)} | " +
                 "${it.songName.padEnd(songNameLen)} | " +
                 "${it.songNameEn.padEnd(songNameEnLen)} | " +
-                "${it.enabled} | " +
+                "${if (it.enabled) "true " else "false"} | " +
                 it.modName.padEnd(modNameLen)
     }
 }

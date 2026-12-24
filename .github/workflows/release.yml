@@ -1,0 +1,43 @@
+name: release.yml
+on:
+  push:
+    tags:
+      - 'v*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: jetbrains
+          java-version: latest
+          cache: gradle
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Build project with Gradle
+        run: |
+          chmod 755 ./gradlew
+          ./gradlew build
+      - name: Create release tarball/zip
+        run: |
+          ./gradlew distTar
+          xz -z ./cli/build/distributions/divacmd-1.0-SNAPSHOT.tar
+      - name: Release to GitHub
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          files: |
+            cli/build/distributions/divacmd-*.tar.xz
+            cli/build/distributions/divacmd-*.zip
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

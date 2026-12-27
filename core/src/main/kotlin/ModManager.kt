@@ -225,7 +225,7 @@ class ModManager(
             println("song id $songID not found in datafile. Saving it there first to be safe")
             val mod = dataFile.mods.find { it.path == modFolder }
                 ?: error("$modFolder is not in data file, so song cannot be safely disabled.")
-            mod.installedSongs["pv_$songID"] = parsedPvDb["pv_$songID"].toString()
+            mod.installedSongs["pv_$songID"] = parsedPvDb.trim("pv_$songID").toString()
             dataFile.writeToFile(paths.dataFile)
         }
 

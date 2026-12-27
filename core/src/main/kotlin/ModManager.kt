@@ -47,16 +47,22 @@ class ModManager(
         val modPath = modZip.unzip(paths.downloads.resolve(fileName.substringBeforeLast(".")))
         val installPath = dmlInterface.installMod(modPath)
 
-        paths.dataFile.dataFile().addMod(
-            Mod(
-                modId,
-                fileName,
-                installPath,
-                FileParser.parseFile(
-                    installPath.resolve("rom").resolve("mod_pv_db.txt").toFile()
-                ).children.mapValues { (_, value) -> value.toString() }.toMutableMap()
-            )
-        ).writeToFile(paths.dataFile)
+        val songs = mutableMapOf<String, String>()
+        val pvDbFile = installPath.resolve("rom").resolve("mod_pv_db.txt").toFile()
+        if (pvDbFile.exists()) {
+            val pvDb = FileParser.parseFile(pvDbFile)
+            for (key in pvDb.children.keys) {
+                // Skip if it's not a pv entry
+                if (!key.startsWith("pv_")) continue
+                // Otherwise record it
+                songs[key] = pvDb.trim(key.removePrefix("pv_")).toString()
+            }
+        }
+
+        paths.dataFile.dataFile()
+            .removeMod { it.id == modId }
+            .addMod(Mod(modId, installPath.name, installPath, songs))
+            .writeToFile(paths.dataFile)
 
         return installPath
     }

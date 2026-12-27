@@ -29,9 +29,13 @@ class DivaCMD(private val app: App) : SuspendingCliktCommand(name = "divacmd") {
 }
 
 suspend fun main(args: Array<String>) {
-    val json = Json { useAlternativeNames = true }
+    val json = Json {
+        useAlternativeNames = true
+        ignoreUnknownKeys = true
+    }
 
     HttpClient(CIO) {
+        expectSuccess = true
         install(ContentNegotiation) {
             json(json)
         }

@@ -73,6 +73,7 @@ class ModManager(
         val extracted = modZip.unzip(paths.downloads.resolve(fileName.split(".").first()))
         val modPath = dmlInterface.findModRoot(extracted)
         val modName = modPath.name
+        paths.staging.toFile().deleteRecursively()
 
         val modFiles = dmlInterface.getModFiles(modPath)
         val songFiles = dmlInterface.getSongFiles(songId, modPath)

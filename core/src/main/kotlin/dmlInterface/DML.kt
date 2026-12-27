@@ -40,8 +40,11 @@ class DML(
         val configToml = modFolder.resolve("config.toml").toFile()
         val modConfig = toml.decodeFromString<ModConfig>(configToml.readText())
 
-        if (modConfig.enabled != enabled)
-            configToml.readText().replace("enabled = ${!enabled}", "enabled = $enabled")
+        if (modConfig.enabled != enabled) {
+            val newText = configToml.readText()
+                .replace("enabled = ${!enabled}", "enabled = $enabled")
+            configToml.writeText(newText)
+        }
 
         return modFolder
     }

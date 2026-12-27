@@ -144,14 +144,19 @@ class ModManager(
 
     context(json: Json)
     fun uninstallMod(modPath: Path): Boolean {
+        if (!dmlInterface.uninstallMod(modPath)) return false
+
         paths.dataFile.dataFile()
             .removeMod { it.path == modPath }
             .writeToFile(paths.dataFile)
-        return dmlInterface.uninstallMod(modPath)
+
+        return true
     }
 
     context(json: Json)
     fun uninstallSong(songId: String, modPath: Path, uninstallMod: Boolean = true): Boolean {
+        if (!dmlInterface.uninstallSong(songId, modPath)) return false
+
         val dataFile = paths.dataFile.dataFile()
         val mod = dataFile.mods
             .find { it.path == modPath }
@@ -166,14 +171,12 @@ class ModManager(
         parsedPvDb.children.remove("pv_$songId")
         pvDbFile.writeText(parsedPvDb.toString())
 
-        val deleted = dmlInterface.uninstallSong(songId, modPath)
-
         if ((modPath.resolve("rom").resolve("script").toFile().listFiles()?.isEmpty() ?: true) && uninstallMod) {
             println("Uninstalled song was last in mod. Uninstalling mod!")
             uninstallMod(modPath)
         }
 
-        return deleted
+        return true
     }
 
     // We really don't need to track enabling/ disabling mods from the data file, so this will do just fine.
@@ -226,7 +229,7 @@ class ModManager(
             println("song id $songID not found in datafile. Saving it there first to be safe")
             val mod = dataFile.mods.find { it.path == modFolder }
                 ?: error("$modFolder is not in data file, so song cannot be safely disabled.")
-            mod.installedSongs["pv_$songID"] = parsedPvDb.trim("pv_$songID").toString()
+            mod.installedSongs["pv_$songID"] = parsedPvDb.trim(songID).toString()
             dataFile.writeToFile(paths.dataFile)
         }
 

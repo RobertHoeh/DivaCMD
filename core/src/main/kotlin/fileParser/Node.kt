@@ -35,9 +35,8 @@ sealed interface Node {
 
         fun trim(songIds: List<String>): Branch {
             val root = Branch()
-            root.children.putAll(
-                songIds.map { "pv_$it" to trim(it) }
-            )
+            for (id in songIds) root.children.putAll(trim(id).children)
+
             return root
         }
 

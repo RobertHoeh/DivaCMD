@@ -55,8 +55,6 @@ class DMA(
             return saveSpot.toFile()
         }
 
-        val save = saveSpot.createFile().toFile()
-
         val file = withContext(Dispatchers.IO) {
             Files.createTempFile(downloadDir, fileName, "part").toFile()
         }
@@ -88,7 +86,7 @@ class DMA(
             Files.move(file.toPath(), saveSpot, StandardCopyOption.REPLACE_EXISTING)
         }
 
-        println("File saved to ${save.path}")
-        return save
+        println("File saved to $saveSpot")
+        return saveSpot.toFile()
     }
 }

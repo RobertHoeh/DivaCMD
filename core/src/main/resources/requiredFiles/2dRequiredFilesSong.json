@@ -15,7 +15,8 @@
     ],
     "sound": {
       "song": [
-        "pv_%pvId.ogg"
+        "pv_%pvId.ogg",
+        "pv_%pvId_*.ogg"
       ]
     }
   }

@@ -38,7 +38,7 @@ val modGroup = ModGroup().subcommands(
             }
         }
     },
-    object : SuspendingAppCommand(name = "Uninstall", help = "Uninstall a mod") {
+    object : SuspendingAppCommand(name = "uninstall", help = "Uninstall a mod") {
         private val modId by argument()
 
         override suspend fun run() {

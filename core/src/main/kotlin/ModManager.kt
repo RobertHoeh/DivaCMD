@@ -70,7 +70,7 @@ class ModManager(
     context(json: Json, httpClient: HttpClient)
     suspend fun installSong(songId: String, modId: String, fileName: String, fileNum: Int = 0): Path {
         val modZip = dmaInterface.download(modId, fileName, fileNum)
-        val extracted = modZip.unzip(paths.downloads.resolve(fileName.split(".").first()))
+        val extracted = modZip.unzip(paths.downloads.resolve(fileName.substringBeforeLast(".")))
         val modPath = dmlInterface.findModRoot(extracted)
         val modName = modPath.name
         paths.staging.toFile().deleteRecursively()

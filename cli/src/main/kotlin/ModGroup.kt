@@ -59,7 +59,7 @@ val modGroup = ModGroup().subcommands(
                 val modPath = app.paths.dataFile.dataFile().mods
                     .firstOrNull { it.id == modId }?.path
                     ?: error("No mod with id $modId found in data file")
-                val result = app.manager.enableMod(modPath)
+                app.manager.enableMod(modPath)
                 echo("Mod $modId enabled")
             }
         }
@@ -72,7 +72,7 @@ val modGroup = ModGroup().subcommands(
                 val modPath = app.paths.dataFile.dataFile().mods
                     .firstOrNull { it.id == modId }?.path
                     ?: error("No mod with id $modId found in data file")
-                val result = app.manager.disableMod(modPath)
+                app.manager.disableMod(modPath)
                 echo("mod $modId disabled")
             }
         }

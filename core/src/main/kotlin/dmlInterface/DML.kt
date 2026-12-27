@@ -19,22 +19,12 @@ class DML(
     val modDir: Path,
 ) {
     fun installMod(modPath: Path): Path {
-        var fromPath = modPath
-        if (modPath.toFile().listFiles()?.size == 1)
-            fromPath = modPath.toFile().listFiles()?.get(0)?.toPath() ?: modPath
-
+        val fromPath = findModRoot(modPath)
         val toPath: Path = modDir.resolve(fromPath.name)
 
-        try {
-            Files.move(fromPath, toPath)
-        } catch (_: FileAlreadyExistsException) {
-            println("File already in install directory! Skipping")
-        }
+        fromPath.toFile().copyRecursively(toPath.toFile(), overwrite = true)
+        modPath.toFile().deleteRecursively()
 
-        // If original folder did not get deleted (one of its subfolders was moved) delete the original
-        if (modPath.exists()) {
-            modPath.toFile().deleteRecursively()
-        }
         return toPath
     }
 

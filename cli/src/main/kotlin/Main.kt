@@ -42,7 +42,7 @@ suspend fun main(args: Array<String>) {
 
         DivaCMD(app).subcommands(
             songGroup,
-            ModGroup().subcommands(),
+            modGroup,
         ).main(args)
     }
 }

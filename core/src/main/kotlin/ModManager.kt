@@ -44,8 +44,9 @@ class ModManager(
     context(json: Json, httpClient: HttpClient)
     suspend fun installMod(modId: String, fileName: String, fileNum: Int = 0): Path {
         val modZip = dmaInterface.download(modId, fileName, fileNum)
-        val modPath = modZip.unzip(paths.downloads.resolve(fileName))
+        val modPath = modZip.unzip(paths.downloads.resolve(fileName.substringBeforeLast(".")))
         val installPath = dmlInterface.installMod(modPath)
+
         paths.dataFile.dataFile().addMod(
             Mod(
                 modId,

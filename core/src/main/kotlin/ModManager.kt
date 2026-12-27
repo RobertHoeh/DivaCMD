@@ -104,23 +104,6 @@ class ModManager(
 
         val trimmed = FileParser.parseFile(modPvDb.first).trim(songId)
 
-        val dataFile = paths.dataFile.dataFile()
-        // if mod is not in the data file, add it
-        if (dataFile.mods.find { it.id == modId } == null)
-            dataFile.addMod(
-                Mod(
-                    modId,
-                    modName,
-                    installedDir,
-                    mutableMapOf("pv_$songId" to trimmed.toString())
-                )
-            ).writeToFile(paths.dataFile)
-        // otherwise we only need to add the song to the proper mod
-        else {
-            requireNotNull(dataFile.mods.find { it.id == modId }).installedSongs["pv_$songId"] = trimmed.toString()
-            dataFile.writeToFile(paths.dataFile)
-        }
-
         val merged = if (installedPvDb.exists()) {
             FileParser.parseFile(installedPvDb).also {
                 it["pv_$songId"] = trimmed["pv_$songId"]
@@ -138,6 +121,23 @@ class ModManager(
         staged.deleteRecursively()
 
         extracted.toFile().deleteRecursively()
+
+        val dataFile = paths.dataFile.dataFile()
+        // if mod is not in the data file, add it
+        if (dataFile.mods.find { it.id == modId } == null)
+            dataFile.addMod(
+                Mod(
+                    modId,
+                    modName,
+                    installedDir,
+                    mutableMapOf("pv_$songId" to trimmed.toString())
+                )
+            ).writeToFile(paths.dataFile)
+        // otherwise we only need to add the song to the proper mod
+        else {
+            requireNotNull(dataFile.mods.find { it.id == modId }).installedSongs["pv_$songId"] = trimmed.toString()
+            dataFile.writeToFile(paths.dataFile)
+        }
 
         return installedDir
     }
